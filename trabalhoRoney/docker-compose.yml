@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: padrao
+      MYSQL_DATABASE: meudatabase
+      MYSQL_USER: Rafael
+      MYSQL_PASSWORD: padrao
+
+    command: --default-authentication-plugin=mysql_native_password
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - rede_local
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_USER: Rafael
+      DB_PASSWORD: padrao
+      DB_NAME: meudatabase
+    ports:
+      - "5000:5000"
+    networks:
+      - rede_local
+  
+
+volumes:
+  db_data:
+
+networks:
+  rede_local:
+
